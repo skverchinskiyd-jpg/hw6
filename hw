@@ -1,0 +1,44 @@
+using System;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace ConsoleApp
+{
+    internal class Program
+    {
+        static StringBuilder shared = new StringBuilder();
+        static object locker = new object();
+
+        static async Task Main(string[] args)
+        {
+            Console.Write("Enter num: ");
+            int n = int.Parse(Console.ReadLine());
+
+            Task[] tasks = new Task[n];
+
+            for (int i = 0; i < n; i++)
+            {
+                int index = i;
+
+                tasks[i] = Task.Run(() =>
+                {
+                    char letter = (char)('a' + index);
+
+                    Random rnd = new Random(Guid.NewGuid().GetHashCode());
+                    Thread.Sleep(rnd.Next(100, 500));
+
+                    lock (locker)
+                    {
+                        shared.Append(letter);
+                        Console.WriteLine($"Processing letter {index + 1} ({letter}): {shared}");
+                    }
+                });
+            }
+
+            await Task.WhenAll(tasks);
+
+            Console.WriteLine("Result: " + shared.ToString());
+        }
+    }
+}
